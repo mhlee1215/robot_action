@@ -56,3 +56,6 @@ datasets/
 
 # MacOS
 .DS_Store
+
+# Test artifacts (large files)
+lerobot/tests/artifacts/
