@@ -1,0 +1,88 @@
+MOTOR DIAGNOSTICS REPORT
+========================
+
+Connected: 6x MX-64 motors (IDs 1-6)
+Protocol: 1.0 at 1000000 baud
+Port: /dev/tty.usbmodem5AE60822991
+
+CRITICAL ISSUES FOUND:
+======================
+
+🔴 **1. NO POWER DETECTED**
+   Present_Voltage: 0.0V on ALL motors
+   Expected: 11-14.8V (MX-64 operating voltage)
+   → Motors may not be powered, or voltage sensing is faulty
+   → Check power supply connection!
+
+🔴 **2. TEMPERATURE SENSORS NOT WORKING**
+   Present_Temperature: 0°C on ALL motors
+   Expected: 20-40°C (room temp to operating temp)
+   → Temperature sensors appear dead or motors unpowered
+
+🔴 **3. ANGLE LIMITS SEVERELY RESTRICTED**
+   CW_Angle_Limit: 0
+   CCW_Angle_Limit: 1
+   Expected: 0-4095 (full 360° rotation)
+   → Motors can barely move! Range is only 1 position unit
+   → This will prevent normal operation
+
+⚠️ **4. ID MISMATCH**
+   EEPROM shows ID=9 for all motors
+   But communicating on IDs 1-6
+   → IDs were changed but EEPROM not properly written
+   → Not critical but indicates incomplete configuration
+
+⚠️ **5. BAUDRATE MISMATCH**
+   EEPROM shows: 500000 bps
+   Actually using: 1000000 bps
+   → Similar to ID issue - configuration not saved properly
+
+⚠️ **6. SUSPICIOUS SPEED VALUES**
+   Present_Speed: 51400-51450 (all motors)
+   Expected: 0-1023 for stopped motors
+   → Likely data corruption or parsing error
+   → May indicate communication issues
+
+⚠️ **7. ALL MOTORS AT SAME POSITION**
+   Present_Position: 2640 (0xA50) - identical on all 6
+   → Either motors are physically locked together
+   → Or position reading is faulty
+
+⚠️ **8. INCONSISTENT VOLTAGE LIMITS**
+   Max: 7.0-8.0V, Min: 1.5V
+   Expected: Max ~16V, Min ~10V for MX-64
+   → These limits are way too low
+   → Motors will shut down if voltage goes above 8V!
+
+⚠️ **9. INCONSISTENT PID GAINS**
+   Motor 2: P_Gain=244
+   Others: P_Gain=44
+   → Motor 2 configured differently
+   → Could cause uneven performance
+
+⚠️ **10. TEMPERATURE LIMIT**
+   Set to: 255°C (maximum possible)
+   Expected: 70-80°C for safety
+   → Dangerously high! Motor could overheat without protection
+
+
+RECOMMENDATIONS:
+================
+
+IMMEDIATE:
+1. **Check power supply** - Connect proper 12V power
+2. **Fix angle limits** - Should be CW=0, CCW=4095
+3. **Fix voltage limits** - Set Max=16V, Min=10V
+4. **Lower temperature limit** - Set to 70-75°C
+
+BEFORE USE:
+5. Recalibrate all motors using lerobot-calibrate
+6. Verify all IDs are properly saved (1-6)
+7. Set consistent PID gains across all motors
+8. Test temperature sensors after powering on
+
+TOOLS TO USE:
+- Dynamixel Wizard (to fix EEPROM settings)
+- lerobot-calibrate (after fixing basics)
+
+RISK LEVEL: 🔴 HIGH - Motors not safe to operate

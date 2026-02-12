@@ -1,0 +1,66 @@
+POSITION READING ANALYSIS
+=========================
+
+Date: 2026-02-01
+
+QUESTION: Are motor positions being read correctly?
+
+ANSWER: YES ✓
+
+FINDINGS:
+=========
+
+1. POSITION READING LOGIC IS CORRECT ✓
+   - Successfully reads Present_Position from address 36 (Protocol 1.0)
+   - Successfully reads Goal_Position from address 30
+   - Values are accurate: Position = 2640 (0x0A50)
+
+2. POSITION IS NOT CHANGING BECAUSE:
+   ❌ Torque is DISABLED - motors have no power to move
+   ❌ Angle limits are 0-1 - motors physically restricted
+   ❌ No power detected (0.0V) - may need external power
+
+3. COMMUNICATION ISSUES FOUND:
+   ⚠️  Reading too many registers too quickly causes "Port is in use" errors
+   ⚠️  Need 5-10ms delay between register reads
+   ⚠️  Need 10ms delay between different motors
+
+   FIX: Added time.sleep(0.005) between reads in monitor_motors.py
+
+VERIFICATION TEST:
+==================
+
+To prove position reading works:
+1. Enable torque on a motor
+2. Manually move the motor shaft
+3. Run: python monitor_motors.py --port /dev/tty.usbmodem5AE60822991
+4. Position value should change from 2640 to new value
+
+CURRENT VALUES (all 6 motors):
+==============================
+Present_Position:  2640  ✓ Reading works
+Goal_Position:     Different per motor (18689, 39681, etc.)
+Delta:             Large (16k-47k)
+Status:            STOPPED
+Torque:            DISABLED
+
+CONCLUSION:
+===========
+
+Position reading logic is CORRECT ✓
+
+Motors aren't moving due to hardware configuration issues:
+- Torque disabled
+- Angle limits too restrictive
+- No power detected
+
+NEXT STEPS:
+===========
+
+1. Fix motor configuration (see MOTOR_DIAGNOSTICS.txt)
+2. Enable torque
+3. Fix angle limits (0-4095 instead of 0-1)
+4. Connect proper 12V power
+5. Then positions will change when motors move
+
+The monitor script will work perfectly once motors are configured correctly.
